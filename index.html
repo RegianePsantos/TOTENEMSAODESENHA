@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtendeFácil — Sistema Inteligente de Senhas</title>
+  <style>
+    :root {
+      --azul: #0f4c81;
+      --azul-escuro: #0a355c;
+      --azul-claro: #eaf2f9;
+      --verde: #15803d;
+      --vermelho: #b91c1c;
+      --ambar: #b45309;
+      --roxo: #6d28d9;
+      --fundo: #f4f7fb;
+      --texto: #1e293b;
+      --borda: #cbd5e1;
+      --branco: #ffffff;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: var(--fundo); color: var(--texto); }
+
+    header {
+      background: linear-gradient(135deg, var(--azul), var(--azul-escuro));
+      color: var(--branco);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.3px; }
+    header small { opacity: 0.9; display: block; font-size: 0.85rem; }
+    #relogio { font-size: 1.05rem; font-weight: 700; }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--branco);
+      border-bottom: 1px solid var(--borda);
+      flex-wrap: wrap;
+    }
+    .tabs button {
+      padding: 10px 18px;
+      border: 1px solid var(--borda);
+      background: var(--branco);
+      color: var(--texto);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+    .tabs button:hover { border-color: var(--azul); }
+    .tabs button.active {
+      background: var(--azul);
+      color: var(--branco);
+      border-color: var(--azul);
+    }
+
+    main { max-width: 1040px; margin: 22px auto; padding: 0 16px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.06);
+    }
+    .card h2 { margin-top: 0; color: var(--azul); font-size: 1.25rem; }
+    .subtitulo { color: #475569; margin: -6px 0 16px; font-size: 0.95rem; }
+
+    .grid-servicos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .btn-servico {
+      text-align: left;
+      padding: 14px 16px;
+      border: 2px solid var(--borda);
+      background: var(--branco);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-servico:hover { border-color: var(--azul); background: #f8fbff; }
+    .btn-servico.selecionado {
+      border-color: var(--azul);
+      background: var(--azul-claro);
+    }
+    .btn-servico strong { display: block; font-size: 1rem; color: var(--texto); margin-bottom: 4px; }
+    .btn-servico span { font-size: 0.85rem; color: #475569; }
+
+    .grid-emissao {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .btn-emitir {
+      border: none;
+      border-radius: 10px;
+      padding: 18px 14px;
+      color: var(--branco);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-emitir:hover { opacity: 0.94; }
+    .btn-emitir:active { transform: scale(0.98); }
+    .btn-emitir small { display: block; font-weight: 400; font-size: 0.82rem; margin-top: 4px; opacity: 0.92; }
+
+    .bg-normal { background: var(--azul); }
+    .bg-prio { background: var(--vermelho); }
+    .bg-rapido { background: var(--ambar); }
+    .bg-vip { background: var(--roxo); }
+
+    .ticket {
+      margin-top: 22px;
+      border: 2px dashed var(--azul);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      display: none;
+    }
+    .ticket .codigo { font-size: 3.2rem; font-weight: 800; margin: 4px 0; color: var(--azul); }
+    .ticket .codigo.P { color: var(--vermelho); }
+    .ticket .codigo.R { color: var(--ambar); }
+    .ticket .codigo.V { color: var(--roxo); }
+
+    .resumo-barra {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .acoes-guiche {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    select {
+      padding: 10px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn-acao {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      color: var(--branco);
+      cursor: pointer;
+    }
+    .bg-verde { background: var(--verde); }
+    .bg-cinza { background: #475569; }
+
+    .status-box {
+      padding: 14px;
+      background: var(--azul-claro);
+      border-left: 4px solid var(--azul);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+    }
+
+    .tv-box {
+      background: linear-gradient(135deg, var(--azul), var(--azul-escuro));
+      color: var(--branco);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .tv-box .rotulo { font-size: 1rem; letter-spacing: 2px; opacity: 0.85; }
+    .tv-box .senha { font-size: 5rem; font-weight: 900; margin: 8px 0; line-height: 1; }
+    .tv-box .guiche { font-size: 1.8rem; font-weight: 600; }
+    .tv-box .servico { font-size: 1.05rem; margin-top: 8px; opacity: 0.9; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--borda); padding: 10px; text-align: left; }
+    th { background: var(--azul-claro); color: var(--azul-escuro); }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--branco);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    @media print {
+      header, .tabs, .grid-servicos, .grid-emissao, .resumo-barra, footer, #btnImprimir { display: none !important; }
+      .ticket { display: block !important; border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AtendeFácil</h1>
+    <small>Sistema Inteligente de Autoatendimento e Gestão de Filas</small>
+  </div>
+  <div id="relogio">--:--:--</div>
+</header>
+
+<div class="tabs">
+  <button class="active" onclick="abrirAba('totem', this)">1. Totem de Senhas</button>
+  <button onclick="abrirAba('guiche', this)">2. Guichê do Atendente</button>
+  <button onclick="abrirAba('tv', this)">3. Painel TV</button>
+</div>
+
+<main>
+  <!-- ABA 1: TOTEM -->
+  <section id="totem" class="panel active">
+    <div class="card">
+      <h2>1. Escolha o serviço desejado</h2>
+      <p class="subtitulo">Toque em uma opção abaixo para selecionar o tipo de atendimento.</p>
+
+      <div class="grid-servicos" id="listaServicos"></div>
+
+      <h2>2. Retire sua senha</h2>
+      <p class="subtitulo">Selecione a categoria correspondente ao seu atendimento.</p>
+
+      <div class="grid-emissao">
+        <button class="btn-emitir bg-normal" onclick="emitir('N')">
+          NORMAL
+          <small>Prefixo N (ex.: N001)</small>
+        </button>
+        <button class="btn-emitir bg-prio" onclick="emitir('P')">
+          PRIORITÁRIO
+          <small>Prefixo P (atendimento preferencial)</small>
+        </button>
+        <button class="btn-emitir bg-rapido" onclick="emitir('R')">
+          ATENDIMENTO RÁPIDO
+          <small>Prefixo R (retirada / simples)</small>
+        </button>
+        <button class="btn-emitir bg-vip" onclick="emitir('V')">
+          VIP / AGENDADO
+          <small>Prefixo V (horário marcado)</small>
+        </button>
+      </div>
+
+      <div id="ticket" class="ticket">
+        <div style="font-weight:700; color:#475569;">COMPROVANTE DE SENHA — ATENDEFÁCIL</div>
+        <div id="ticketCodigo" class="codigo">N001</div>
+        <div id="ticketInfo" style="margin-bottom:12px;"></div>
+        <button id="btnImprimir" class="btn-acao bg-cinza" onclick="window.print()">Imprimir Comprovante</button>
+      </div>
+
+      <div class="resumo-barra">
+        <span>Emitidas hoje: <strong id="qtdEmitidas">0</strong></span>
+        <span>Aguardando na fila: <strong id="qtdFila">0</strong></span>
+        <span>Serviço ativo: <strong id="servicoAtivoLabel">Serviços Gerais</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: GUICHÊ -->
+  <section id="guiche" class="panel">
+    <div class="card">
+      <h2>Operação do Guichê</h2>
+
+      <div class="acoes-guiche">
+        <select id="numGuiche">
+          <option>Guichê 01</option>
+          <option>Guichê 02</option>
+          <option>Guichê 03</option>
+          <option>Guichê 04</option>
+        </select>
+        <button class="btn-acao bg-verde" onclick="chamarProxima()">Chamar Próxima</button>
+        <button class="btn-acao bg-normal" onclick="rechamarAtual()">Rechamar Atual</button>
+        <button class="btn-acao bg-cinza" onclick="concluirAtual()">Concluir Atendimento</button>
+        <button class="btn-acao bg-prio" onclick="zerarTudo()">Zerar Demonstração</button>
+      </div>
+
+      <div id="statusAtual" class="status-box">
+        Nenhuma senha em atendimento no momento.
+      </div>
+
+      <h3>Fila de Espera (ordem: Prioritário → VIP/Agendado → Rápido → Normal)</h3>
+      <table>
+        <thead>
+          <tr><th>Senha</th><th>Categoria</th><th>Serviço</th><th>Horário</th></tr>
+        </thead>
+        <tbody id="tabelaFila"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ABA 3: PAINEL TV -->
+  <section id="tv" class="panel">
+    <div class="card">
+      <div class="tv-box">
+        <div class="rotulo">SENHA ATUAL</div>
+        <div class="senha" id="tvSenha">---</div>
+        <div class="guiche" id="tvGuiche">Aguardando chamada</div>
+        <div class="servico" id="tvServico"></div>
+      </div>
+
+      <h3 style="margin-top:0;">Últimas Chamadas</h3>
+      <table>
+        <thead>
+          <tr><th>Senha</th><th>Categoria</th><th>Guichê</th><th>Horário</th></tr>
+        </thead>
+        <tbody id="tabelaChamadas"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  AtendeFácil — Demonstração comercial interativa (armazenamento local no navegador).
+</footer>
+
+<script>
+  const SERVICOS = [
+    { id: "geral", nome: "Serviços Gerais", desc: "Atendimento e orientações" },
+    { id: "cadastro", nome: "Alteração de Cadastro", desc: "Atualização de dados e contato" },
+    { id: "2via", nome: "2ª Via e Documentos", desc: "Emissão e impressão de vias" },
+    { id: "financeiro", nome: "Financeiro / Cobrança", desc: "Boletos, acordos e pagamentos" },
+    { id: "retirada", nome: "Retirada de Produtos", desc: "Balcão de entrega rápida" },
+    { id: "suporte", nome: "Suporte Técnico", desc: "Atendimento especializado" }
+  ];
+
+  const INFO_TIPO = {
+    N: { nome: "Normal", classe: "bg-normal", prioridade: 4 },
+    P: { nome: "Prioritário", classe: "bg-prio", prioridade: 1 },
+    R: { nome: "Rápido", classe: "bg-rapido", prioridade: 3 },
+    V: { nome: "VIP / Agendado", classe: "bg-vip", prioridade: 2 }
+  };
+
+  let servicoAtual = SERVICOS[0];
+  let contadores = { N: 0, P: 0, R: 0, V: 0 };
+  let fila = [];
+  let chamadas = [];
+  let emAtendimento = null;
+
+  function atualizarRelogio() {
+    document.getElementById("relogio").textContent = new Date().toLocaleTimeString("pt-BR");
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  function renderizarServicos() {
+    const container = document.getElementById("listaServicos");
+    container.innerHTML = "";
+    SERVICOS.forEach(s => {
+      const btn = document.createElement("button");
+      btn.className = "btn-servico" + (s.id === servicoAtual.id ? " selecionado" : "");
+      btn.innerHTML = `<strong>${s.nome}</strong><span>${s.desc}</span>`;
+      btn.onclick = () => {
+        servicoAtual = s;
+        document.getElementById("servicoAtivoLabel").textContent = s.nome;
+        renderizarServicos();
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function abrirAba(id, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+    atualizarTela();
+  }
+
+  function emitir(tipo) {
+    contadores[tipo] += 1;
+    const codigo = tipo + String(contadores[tipo]).padStart(3, "0");
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+    const ticket = {
+      codigo,
+      tipo,
+      categoriaNome: INFO_TIPO[tipo].nome,
+      servico: servicoAtual.nome,
+      hora
+    };
+
+    fila.push(ticket);
+
+    const elCod = document.getElementById("ticketCodigo");
+    elCod.textContent = codigo;
+    elCod.className = "codigo " + tipo;
+    document.getElementById("ticketInfo").innerHTML =
+      `<strong>${ticket.servico}</strong><br>${ticket.categoriaNome} • Emitida às ${hora}`;
+    document.getElementById("ticket").style.display = "block";
+
+    atualizarTela();
+  }
+
+  function ordenarFila() {
+    fila.sort((a, b) => INFO_TIPO[a.tipo].prioridade - INFO_TIPO[b.tipo].prioridade);
+  }
+
+  function chamarProxima() {
+    if (fila.length === 0) {
+      alert("A fila está vazia. Emita uma senha na aba 1.");
+      return;
+    }
+    ordenarFila();
+    const prox = fila.shift();
+    prox.guiche = document.getElementById("numGuiche").value;
+    prox.horaChamada = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    emAtendimento = prox;
+
+    chamadas.unshift({ ...prox });
+    chamadas = chamadas.slice(0, 8);
+    atualizarTela();
+  }
+
+  function rechamarAtual() {
+    if (!emAtendimento) {
+      alert("Nenhuma senha em atendimento para rechamar.");
+      return;
+    }
+    emAtendimento.guiche = document.getElementById("numGuiche").value;
+    emAtendimento.horaChamada = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    chamadas.unshift({ ...emAtendimento });
+    chamadas = chamadas.slice(0, 8);
+    atualizarTela();
+  }
+
+  function concluirAtual() {
+    emAtendimento = null;
+    atualizarTela();
+  }
+
+  function zerarTudo() {
+    contadores = { N: 0, P: 0, R: 0, V: 0 };
+    fila = [];
+    chamadas = [];
+    emAtendimento = null;
+    document.getElementById("ticket").style.display = "none";
+    atualizarTela();
+  }
+
+  function atualizarTela() {
+    const totalEmitidas = contadores.N + contadores.P + contadores.R + contadores.V;
+    document.getElementById("qtdEmitidas").textContent = totalEmitidas;
+    document.getElementById("qtdFila").textContent = fila.length;
+
+    document.getElementById("statusAtual").innerHTML = emAtendimento
+      ? `Atendendo agora: <strong>${emAtendimento.codigo}</strong> (${emAtendimento.categoriaNome} • ${emAtendimento.servico}) no <strong>${emAtendimento.guiche}</strong>.`
+      : "Nenhuma senha em atendimento no momento.";
+
+    const filaOrdenada = [...fila].sort((a, b) => INFO_TIPO[a.tipo].prioridade - INFO_TIPO[b.tipo].prioridade);
+    document.getElementById("tabelaFila").innerHTML = filaOrdenada.length
+      ? filaOrdenada.map(s => `
+          <tr>
+            <td><strong>${s.codigo}</strong></td>
+            <td><span class="tag ${INFO_TIPO[s.tipo].classe}">${s.categoriaNome}</span></td>
+            <td>${s.servico}</td>
+            <td>${s.hora}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4">Nenhuma senha aguardando.</td></tr>`;
+
+    const ultima = chamadas[0];
+    document.getElementById("tvSenha").textContent = ultima ? ultima.codigo : "---";
+    document.getElementById("tvGuiche").textContent = ultima ? ultima.guiche : "Aguardando chamada";
+    document.getElementById("tvServico").textContent = ultima ? `${ultima.categoriaNome} • ${ultima.servico}` : "";
+
+    document.getElementById("tabelaChamadas").innerHTML = chamadas.length
+      ? chamadas.map(c => `
+          <tr>
+            <td><strong>${c.codigo}</strong></td>
+            <td><span class="tag ${INFO_TIPO[c.tipo].classe}">${c.categoriaNome}</span></td>
+            <td>${c.guiche}</td>
+            <td>${c.horaChamada}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4">Nenhuma chamada registrada.</td></tr>`;
+  }
+
+  renderizarServicos();
+  atualizarTela();
+</script>
+</body>
+</html>
